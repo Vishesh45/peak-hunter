@@ -6,3 +6,5 @@ venv/
 .DS_Store
 data/raw/
 data/processed/*.parquet
+CLAUDE.md
+docs/CAREER-COPY.md
