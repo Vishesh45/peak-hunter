@@ -214,7 +214,32 @@ make all          # download -> build -> analyse -> figures
 make test
 ```
 
-About 375 MB of public data; downloads are idempotent, and a fresh download reproduces the archive file for file (bar the month in progress).
+On Windows (PowerShell), without `make`:
+
+```powershell
+python -m pip install -r requirements.txt
+$env:PYTHONPATH = "src"
+python -m peakhunter.download                              # about 375 MB of public data
+powershell -ExecutionPolicy Bypass -File .\run_all.ps1    # build -> analyse -> figures -> checks
+```
+
+About 375 MB of public data; downloads are idempotent, and a fresh download reproduces the archive file for file (bar the month in progress). The raw files are not in this repository (see `.gitignore`); the download step fetches them.
+
+### Learning notebooks
+
+`notebooks/` walks through the project one step at a time, in plain language, each cell with the output it should give:
+
+| Notebook | Step |
+|---|---|
+| `00_setup_check` | Python, libraries and data are in place |
+| `01_get_the_data` | Where the data comes from, and how much there is |
+| `02_clean_it` | Seven cleaning decisions and why |
+| `03_join_it` | Power + weather, then hours into days |
+| `04_check_the_truth` | Reproducing the IESO's published peaks, 20 of 20 |
+| `05_forecast` | The walk-forward model and its error |
+| `06_decide` | Odds, optimal stopping and the dollars |
+| `07_visualize` | Three charts, one point each |
+| `08_conclude` | Where it fails |
 
 ## Layout
 
