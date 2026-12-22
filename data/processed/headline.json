@@ -1,0 +1,75 @@
+{
+  "n_base_periods": 23,
+  "median_margin_5_6_mw": 133.0,
+  "median_margin_5_6_pct": 0.5665981265707105,
+  "median_days_within_250mw": 1.0,
+  "median_days_within_500mw": 3.0,
+  "mean_peak_days_per_bp": 5.0,
+  "median_peak_days_per_bp": 5.0,
+  "single_day_base_periods": 0,
+  "share_in_window": 0.8956521739130435,
+  "share_workday": 0.9739130434782609,
+  "share_summer": 0.8782608695652174,
+  "model_mae_mw": 430.8034598711289,
+  "mean_class_a_pool_musd": 1574.0272727272727,
+  "saving_per_captured_hour_cad": 57966.83221656021,
+  "at_budget": 7,
+  "by_policy": {
+    "calendar": {
+      "peaks": 2.4285714285714284,
+      "net": 73824.44138772463,
+      "calls": 5.428571428571429
+    },
+    "expected_value": {
+      "peaks": 1.9523809523809523,
+      "net": 39979.04275827225,
+      "calls": 5.9523809523809526
+    },
+    "fixed": {
+      "peaks": 1.7142857142857142,
+      "net": 52001.725674720125,
+      "calls": 3.5714285714285716
+    },
+    "optimal_stopping": {
+      "peaks": 2.4761904761904763,
+      "net": 75521.06177243142,
+      "calls": 5.571428571428571
+    },
+    "oracle": {
+      "peaks": 4.428571428571429,
+      "net": 206860.2498120003,
+      "calls": 4.428571428571429
+    },
+    "sequential": {
+      "peaks": 2.5714285714285716,
+      "net": 68999.53935870694,
+      "calls": 7.0
+    }
+  },
+  "best_by_policy": {
+    "calendar": {
+      "budget": 11,
+      "net": 91384.27142322922
+    },
+    "expected_value": {
+      "budget": 11,
+      "net": 72984.90455962767
+    },
+    "fixed": {
+      "budget": 12,
+      "net": 58916.15163159248
+    },
+    "optimal_stopping": {
+      "budget": 11,
+      "net": 81697.89547382564
+    },
+    "oracle": {
+      "budget": 5,
+      "net": 206860.2498120003
+    },
+    "sequential": {
+      "budget": 5,
+      "net": 77771.50422893414
+    }
+  }
+}

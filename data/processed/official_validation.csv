@@ -1,0 +1,4 @@
+base_period,n_official,set_match,order_match,date_match,official_series,source
+2024-25,5,5,5,5,True,ieso_saveonenergy_factsheet
+2025-26,5,5,5,5,True,ieso_ga_pdf_page
+2026-27,10,10,10,10,True,ieso_peak_tracker_xml

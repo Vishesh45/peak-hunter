@@ -1,0 +1,7 @@
+rule,peaks_caught_per_year,net_saving_per_year
+calendar,1.29,35983.82
+expected_value,1.33,41971.64
+fixed,0.86,28522.19
+optimal_stopping,1.62,61201.38
+oracle,2.95,136311.12
+sequential,1.48,49020.5

@@ -1,0 +1,16 @@
+{
+  "terminal.integrated.env.windows": {
+    "PYTHONPATH": "${workspaceFolder}\\src",
+    "PYTHONUTF8": "1"
+  },
+  "terminal.integrated.env.osx": { "PYTHONPATH": "${workspaceFolder}/src", "PYTHONUTF8": "1" },
+  "terminal.integrated.env.linux": { "PYTHONPATH": "${workspaceFolder}/src", "PYTHONUTF8": "1" },
+  "python.analysis.extraPaths": ["src"],
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": ["tests"],
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  },
+  "python-envs.defaultEnvManager": "ms-python.python:system"
+}
