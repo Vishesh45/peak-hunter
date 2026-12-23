@@ -10,6 +10,30 @@ Ontario's [Industrial Conservation Initiative](https://www.ieso.ca/en/sector-par
 
 Built on **209,880 hours** of IESO demand (2003–2026), 2,016 station-months of Environment Canada weather (seven stations, every month), and IESO's Global Adjustment cost workbooks. **23 base periods** of ground truth; **21 scored out-of-sample**.
 
+### A year in the life: summer 2023
+
+The same 5 MW plant, three shutdowns to spend, deciding each morning with only what was known that morning:
+
+| Date (2023) | Weather | Calendar rule of thumb | Peak Hunter (optimal stopping) |
+|---|---|---|---|
+| Thu 1 June | 31 °C | Shut down | Wait (18% chance of a top-five day: too early in summer) |
+| Fri 2 June | 31 °C | Shut down | Wait (32%) |
+| Wed 5 July | 31 °C | Shut down (last one) | Shut down (83%) |
+| Tue 5 September | 32 °C | Nothing left | Shut down (98%) |
+| Wed 6 September | 30 °C | Nothing left | Shut down (99%) |
+
+When the base period closed on 30 April 2024, the five peak hours were (summer wall-clock times):
+
+| Rank | Hour | Ontario demand | Calendar | Peak Hunter |
+|---|---|---|---|---|
+| 1 | 5 Sep, 5–6 p.m. | 23,713 MW | – | **caught** |
+| 2 | 6 Sep, 5–6 p.m. | 22,966 MW | – | **caught** |
+| 3 | 5 Jul, 6–7 p.m. | 22,686 MW | **caught** | **caught** |
+| 4 | 6 Jul, 12–1 p.m. | 21,882 MW | – | – (outside the afternoon window) |
+| 5 | 4 Sep, 6–7 p.m. | 21,725 MW | – | – (Labour Day) |
+
+**Peak Hunter: 3 of 5 peaks, 3 of 3 shutdowns on target, about $159,000 net. Calendar rule: 1 of 5, 1 of 3, about $29,000.** With three shutdowns, three is the most anyone could catch, so in 2023 the rule matched perfect hindsight. That is a good year, not a typical one: across all 21 years it averages 1.62 peaks against 1.29, and wins 9, ties 6 and loses 6 (see [Results](#results)).
+
 ---
 
 ## It starts with getting it wrong
