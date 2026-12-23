@@ -1,8 +1,12 @@
 # Peak Hunter
 
-**Five hours out of 8,760 decide a seven-figure electricity bill. This finds them — and is honest about when the hunt is worth it.**
+**Five hours out of 8,760 set a large Ontario plant's Global Adjustment charge for a whole year. Peak Hunter decides which afternoons to shut down to land on them, and is honest about when that is worth it.**
 
-Ontario's [Industrial Conservation Initiative](https://www.ieso.ca/en/sector-participants/settlements/global-adjustment-and-peak-demand-factor) sets a large industrial customer's Global Adjustment charge from its share of provincial demand during the **five highest-demand hours** of a 1 May – 30 April base period. Global Adjustment can be the largest single line on a Class A bill. Nobody knows which five hours they are until the year is over, the decision has to be made each morning, it cannot be reversed, and every curtailment called costs production.
+*By Vishesh Patel. Python, pandas, scikit-learn; public IESO and Environment Canada data.*
+
+> **In one minute.** For a plant that can switch off 5 MW and afford three shutdowns a year, the decision rule here would have earned about **$61,000 a year against $36,000** for the usual "hot weekday" rule of thumb (1.7×), backtested over 21 years. The edge is statistically clear at two shutdowns a year, probable but not proven at three, and gone by about eight. Before any modelling, the pipeline reproduces the IESO's own published peak hours **20 out of 20**.
+
+Ontario's [Industrial Conservation Initiative](https://www.ieso.ca/en/sector-participants/settlements/global-adjustment-and-peak-demand-factor) sets a large industrial customer's Global Adjustment charge from its share of provincial demand during the **five highest-demand hours** of a 1 May – 30 April base period. In 2025-26 every 5 MW a plant drew during those five hours cost it about $175,000 over the following year; for a 50 MW plant, about ten times that. Nobody knows which five hours they are until the year is over, the decision has to be made each morning, it cannot be reversed, and every curtailment called costs production.
 
 Built on **209,880 hours** of IESO demand (2003–2026), 2,016 station-months of Environment Canada weather (seven stations, every month), and IESO's Global Adjustment cost workbooks. **23 base periods** of ground truth; **21 scored out-of-sample**.
 
@@ -23,8 +27,8 @@ The fix is pinned down rather than asserted. `tests/fixtures/ieso_official_peaks
 | Base period | Published | Reproduced exactly | Source |
 |---|---|---|---|
 | 2024-25 | 5 | **5 / 5** | IESO / Save on Energy fact sheet |
-| 2025-26 | 5 | **5 / 5** | IESO Global Adjustment & PDF page |
-| 2026-27 (live) | 10 | **10 / 10** | IESO ICI Peak Tracker |
+| 2025-26 | 5 | **5 / 5** | IESO Global Adjustment PDF |
+| 2026-27 (live, as of 11 Dec 2026) | 10 | **10 / 10** | IESO ICI Peak Tracker |
 
 ![Reproducing the IESO's published peaks](reports/figures/02_validation.png)
 
@@ -32,7 +36,7 @@ The fix is pinned down rather than asserted. `tests/fixtures/ieso_official_peaks
 
 Two data problems surfaced on the way, each documented in code:
 
-- The IESO's own `ICIDemand` file carries **7 corrupted hours out of 40,424**: four report almost exactly half the true demand, three are 8–35% low, and four of the seven sit next to an hour missing from the file. `build._guard_ici_series` discards any hour more than 2% away from the Hourly Demand Report, which otherwise matches it exactly.
+- The IESO's own `ICIDemand` file carries **7 corrupted hours out of the 40,403 it shares with the Hourly Demand Report**: four report almost exactly half the true demand and three are 8–35% low. `build._guard_ici_series` discards any hour more than 2% away from the Hourly Demand Report, which otherwise matches it exactly.
 - On 24 July 2025 the IESO's file is missing hour 19 and distorted at 18 and 20, and **their published peak for that day is hour 17** — the highest hour present in *their* data, not the highest that occurred. Substituting the cleaner Hourly Demand Report "corrects" their data and produces a different answer from the one they settled on. Since the object is to anticipate the IESO's determination, their series wins where it exists.
 
 ---
@@ -52,7 +56,7 @@ A model accurate to roughly 2% of system load is a good model, and still nowhere
 
 ![When the peaks land](reports/figures/03_when.png)
 
-- **89.6%** of peak hours fall in hours ending 15–20, i.e. 14:00–20:00 EST
+- **89.6%** of peak hours fall in hours ending 15–20, i.e. 14:00–20:00 EST (3 to 9 p.m. on a summer wall clock)
 - **97.4%** fall on a workday
 - **87.8%** fall June–September — but **14 of 115** did not. Eighteen of 23 base periods had all five peaks in summer; five did not. The worst is **2004-05**, where **all five** fell in December and January at −13 °C to −19 °C — a summer-only rule captures **nothing** that year. **2014-15** is next: three of five in Jan–Feb at −18 °C to −20 °C.
 
@@ -70,7 +74,7 @@ In June `λ` is large because most of the summer is ahead, so even a hot day sco
 
 ## Why expected value is not enough
 
-The obvious rule — call whenever that probability clears break-even — **loses to a calendar rule of thumb**. With five slots instead of two, many ordinary June afternoons clear break-even, the budget is gone by July, and the policy nets $39,979 against the heuristic's $73,824 at a seven-event budget.
+The obvious rule — call whenever that probability clears break-even — edges the calendar rule at small budgets but **loses to it badly at larger ones**. With five slots instead of two, many ordinary June afternoons clear break-even, the budget is gone by July, and the policy nets $39,979 against the heuristic's $73,824 at a seven-event budget.
 
 Calling today costs more than the production lost. It also consumes an alarm that cannot be spent later, and that opportunity cost *is* the problem. The correct threshold is the **marginal value of an alarm**, from backward induction over the rest of the base period:
 
@@ -112,7 +116,7 @@ Twenty-one base periods is twenty-one observations. Every comparison is a paired
 
 **The advantage is clear at two events, just under the line at one, probable but not proven at three, and gone by five; at ten the calendar is ahead on average.** Every budget from one to seven shows a positive average; budgets one and two clear the 5% line, budget one only just — its p-value moved from 0.20 to 0.05 when the holiday calendar was corrected, so it is the less robust of the two. At three the interval only just reaches below zero. That is the finding, stated at the strength the evidence supports:
 
-> **The value of a good model is inversely proportional to how many shutdowns you can afford.** A site that can curtail ten times a year should use a calendar and save the effort. A site that can curtail three times earns about 1.7 times as much with the model, and the fewer shutdowns it can afford, the more the choice matters.
+> **The value of a good model shrinks as the number of shutdowns you can afford grows.** A site that can curtail ten times a year should use a calendar and save the effort. A site that can curtail three times earns about 1.7 times as much with the model, and the fewer shutdowns it can afford, the more the choice matters.
 
 ### Does it survive a real weather forecast?
 
@@ -129,6 +133,10 @@ Re-running the entire chain with temperature forecast error injected, at a three
 
 The advantage survives realistic forecast error and shrinks with a poor one. Differences between adjacent noise levels are within the noise of 21 base periods and should not be read as a trend.
 
+### Live check: 2026-27 so far
+
+Run on the current base period with no look-ahead (`notebooks/09_this_year`), the pipeline's five highest hours match the IESO's live Peak Tracker 5 of 5. At three events, both the calendar rule and optimal stopping caught **2 of 5** peaks: a tie. Optimal stopping skipped 3 July to wait for a hotter day, caught 13 July instead, then had no alarm left for 14 July, the year's highest hour. Provisional until the base period closes on 30 April 2027.
+
 ### Model choice, earned rather than asserted
 
 | Model | MAE (MW) | RMSE (MW) |
@@ -144,11 +152,11 @@ Ontario's grid is low-carbon on average and emphatically not at the margin. From
 
 - Gas supplies **24% of generation during the top-five hours against 14% on an average summer hour** — 3,073 MW of the increment, more than every other fuel combined
 - Regressing hourly gas output on demand gives **0.515 MW of gas per MW of demand** (R² = 0.58)
-- At a gas intensity of 0.45 t CO₂e/MWh that is **0.232 t CO₂e avoided per MWh curtailed** — roughly 5.8 tonnes for a 5 MW site over a five-hour event
+- At a gas intensity of 0.45 t CO₂e/MWh that is **0.232 t CO₂e avoided per MWh curtailed** — roughly 7 tonnes for a 5 MW site over the six-hour curtailment window
 
 ## It also runs
 
-Everything above is a backtest. `peakhunter.today` is the part a plant runs at eight in the morning — it pulls the live ICI Peak Tracker, the IESO's own Adequacy demand forecast and the realised peaks, and returns a decision:
+Everything above is a backtest. `peakhunter.today` is the part a plant runs at eight in the morning — it pulls the live ICI Peak Tracker, the IESO's own Adequacy demand forecast and the realised peaks, and returns a decision. Example output from 15 December 2026:
 
 ```
 $ python -m peakhunter.today --budget-remaining 3 --curtailable-mw 5
@@ -204,9 +212,11 @@ That renormalisation hid a real error for a long time. An earlier version listed
 | 1 May 2025: hour 1 missing | One hour in May; that day ranks 329th of 365 | **Kept the base period** (`truth.complete_base_periods` tolerates 24 missing hours outside the peak months) |
 | 30 April 2025 absent from `ICIDemand` | Whole day missing from the file | **Fell back** to the Hourly Demand Report for that day |
 | 13 hours with no station reporting | Never more than two in a row | **Interpolated** (at most three hours either side; longer gaps stay missing) |
-| Holiday calendar missed Good Friday, started Family Day before 2008, and had no weekend substitutes, so a hot 2 July 2018 counted as a working day | Ontario's nine ESA public holidays; the federal Holidays Act for Canada Day on a Sunday | **Fixed**; `tests/` pins the calendar. It moved the budget-1 p-value from 0.197 to 0.046 and budget 3 from 0.093 to 0.110: the marginal results are sensitive to small modelling choices |
+| Holiday calendar missed Good Friday, started Family Day before 2008, and had no weekend substitutes, so a hot 2 July 2018 counted as a working day | Ontario's nine ESA public holidays plus the August Civic Holiday, which most plants observe; the federal Holidays Act for Canada Day on a Sunday | **Fixed**; `tests/` pins the calendar. It moved the budget-1 p-value from 0.197 to 0.046 and budget 3 from 0.093 to 0.110: the marginal results are sensitive to small modelling choices |
 
 ## Reproducing
+
+Needs **Python 3.11 or newer**. The published figures were produced with scikit-learn 1.9.1, pinned in `requirements.txt`; older versions build a slightly different model (see Limitations).
 
 ```bash
 pip install -r requirements.txt
@@ -223,7 +233,7 @@ python -m peakhunter.download                              # about 375 MB of pub
 powershell -ExecutionPolicy Bypass -File .\run_all.ps1    # build -> analyse -> figures -> checks
 ```
 
-About 375 MB of public data; downloads are idempotent, and a fresh download reproduces the archive file for file (bar the month in progress). The raw files are not in this repository (see `.gitignore`); the download step fetches them.
+About 375 MB of public data. Downloads are idempotent: a file already on disk is not fetched again, so to refresh the year in progress, delete its files (`demand_<year>.csv`, `icidemand_<year>.csv`, `hoep_<year>.csv` and that month's weather files) before running the download. The raw files are not in this repository (see `.gitignore`); the download step fetches them.
 
 ### Learning notebooks
 
@@ -240,6 +250,7 @@ About 375 MB of public data; downloads are idempotent, and a fresh download repr
 | `06_decide` | Odds, optimal stopping and the dollars |
 | `07_visualize` | Three charts, one point each |
 | `08_conclude` | Where it fails |
+| `09_this_year` | The rule run live on 2026-27 so far |
 
 ## Layout
 
@@ -267,6 +278,8 @@ src/peakhunter/
 - A single site is assumed not to move provincial demand. At 5 MW against ~23,000 MW that holds; at fleet scale it would not, and ICI participation is itself part of why peaks have flattened.
 - The option-value calculation uses an unconditional month-wise distribution of the top-k probability. A day's probability actually depends on how many bigger days have already happened; the approximation keeps it causal and cheap.
 - Same-day weather is treated as a forecast in the backtest. The sensitivity analysis is the answer to that, not a disclaimer about it. The live tool sidesteps it by using the IESO's own forecast.
+- **The marginal results depend on the modelling library.** Rebuilding with scikit-learn 1.5–1.7 (the newest a Python 3.10 machine can install) instead of 1.9.1 changes the model's daily forecasts by up to about 1,000 MW on some days. The main result holds (1.78× instead of 1.70× at three events; budget 2 still significant at p = 0.006), but budget 1 is no longer significant (p = 0.197), and the 2.5 °C sensitivity falls to 1.18×. Only the claims that survive both are stated as findings.
+- The forecast-error sensitivity is a single random draw per noise level, which is why 1.0 °C and 1.5 °C come out slightly *above* the perfect-weather result.
 - Production cost per event is one number for what is really a distribution across lines, shifts and order books.
 - Pre-2022 base periods use the Hourly Demand Report rather than the official ICI series, which was not published then.
 - The Class A Global Adjustment pool is available by calendar year from 2015. Each base period blends its two calendar years 8:4 (May–December, January–April); the ten base periods before 2015-16 borrow the 2015 pool ($1,096M), so their dollar figures describe what the decision rule would have been worth at 2015 prices, not what anyone was paid.
